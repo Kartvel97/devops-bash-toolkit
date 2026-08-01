@@ -1,0 +1,51 @@
+# CI/CD automation
+
+name: CI/CD Pipeline
+
+# When to run the pipeline
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  # Build job
+  build:
+    runs-on: ubuntu-latest
+    
+    steps:
+    # Get code from the repository
+    - name: Checkout code
+      uses: actions/checkout@v3
+
+    # Set up Docker Buildx for building images
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v2
+
+    # Build the Docker image
+    - name: Build Docker image
+      run: docker build -t myapp:latest .
+
+    # Run tests in the built image
+    - name: Test Docker image
+      run: docker run --rm myapp:latest python -m pytest
+
+  # Deploy job (runs only after a successful build)
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    # Deploy only on the main branch
+    if: github.ref == 'refs/heads/main'
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+
+    # Deploy to production
+    - name: Deploy to production
+      run: |
+        echo "Deploying to production..."
+        # Add your deployment commands here
+        # For example: kubectl apply -f k8s/
+

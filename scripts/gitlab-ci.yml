@@ -1,0 +1,31 @@
+# GitLab CI - simple pipeline
+# CI/CD automation
+
+stages:
+  - build
+  - test
+  - deploy
+
+variables:
+  DOCKER_IMAGE: "myapp:latest"
+
+build:
+  stage: build
+  script:
+    - echo "Building application..."
+    - docker build -t $DOCKER_IMAGE .
+
+test:
+  stage: test
+  script:
+    - echo "Running tests..."
+    - docker run --rm $DOCKER_IMAGE python -m pytest
+
+deploy:
+  stage: deploy
+  script:
+    - echo "Deploying application..."
+    - docker push $DOCKER_IMAGE
+  only:
+    - main
+
